@@ -2,17 +2,657 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <title>Veritas Method | 연구 및 개발 포트폴리오</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veritas Method | Research & Simulation</title>
+    <style>
+        /* 웹사이트 전체 기본 디자인 */
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; 
+            padding: 0; 
+            background-color: #f4f4f9; 
+            color: #333; 
+            line-height: 1.6;
+        }
+        header { 
+            background-color: #1a1a2e; 
+            color: white; 
+            padding: 2rem; 
+            text-align: center; 
+        }
+        .container { 
+            max-width: 900px; 
+            margin: 2rem auto; 
+            padding: 0 1rem; 
+        }
+        .card { 
+            background: white; 
+            padding: 2rem; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+            margin-bottom: 2rem; 
+        }
+        h2 { 
+            color: #16213e; 
+            border-bottom: 2px solid #e94560; 
+            padding-bottom: 0.5rem; 
+        }
+        /* 인터랙티브 캔버스 스타일 */
+        canvas { 
+            display: block; 
+            margin: 0 auto; 
+            background: #fff; 
+            border: 1px solid #ccc; 
+            border-radius: 4px; 
+            max-width: 100%;
+        }
+        .btn { 
+            display: inline-block; 
+            padding: 10px 20px; 
+            margin: 10px 5px 0 0; 
+            background: #0f3460; 
+            color: white; 
+            border: none; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-weight: bold;
+        }
+        .btn:hover { 
+            background: #e94560; 
+        }
+        /* 파이썬 코드 전시 블록 스타일 */
+        .code-container {
+            background: #1e1e1e; 
+            padding: 15px; 
+            border-radius: 8px; 
+            overflow-x: auto;
+            max-height: 500px; /* 코드가 너무 길면 스크롤 생성 */
+            overflow-y: auto;
+        }
+        .code-container pre {
+            margin: 0;
+        }
+        .code-container code {
+            color: #d4d4d4; 
+            font-family: 'Consolas', 'Courier New', monospace; 
+            font-size: 14px;
+        }
+        /* 스크롤바 디자인 */
+        .code-container::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .code-container::-webkit-scrollbar-thumb {
+            background: #555; 
+            border-radius: 4px;
+        }
+        .code-container::-webkit-scrollbar-track {
+            background: #1e1e1e; 
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
 </head>
 <body>
-    <h1>Veritas Method : 진리 탐구 기록실</h1>
-    <p>수학, 과학 연구 데이터 분석 및 프로그래밍 프로젝트 공간입니다.</p>
-    <hr>
-    <h2>최근 활동</h2>
-    <ul>
-        <li>설문조사 데이터 통계 분석</li>
-        <li>파이썬(Python) 알고리즘 구현</li>
-        <li>과학 시뮬레이션 연구 기록</li>
-    </ul>
+    <header>
+        <h1>Veritas Method</h1>
+        <p>실증적 데이터 분석 및 물리 역학 시뮬레이션 연구소</p>
+    </header>
+
+    <div class="container">
+        
+        <div class="card">
+            <h2>Interactive Physics: 웹 2D 강체 역학</h2>
+            <p>마우스로 도형을 클릭해 던지거나, 아래 버튼을 눌러 중력 환경을 직접 제어해 보세요.</p>
+            
+            <div id="canvas-container" style="text-align: center;"></div>
+            
+            <div style="text-align: center; margin-top: 15px;">
+                <button class="btn" onclick="addBox()">상자 떨어뜨리기</button>
+                <button class="btn" onclick="addCircle()">탄성 공 떨어뜨리기</button>
+                <button class="btn" onclick="reverseGravity()">중력 반전</button>
+                <button class="btn" onclick="normalGravity()">정상 중력</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Python Project: 다중 진자 & 파동 시뮬레이터</h2>
+            <p>Pygame과 Pymunk 물리 엔진을 활용하여 직접 개발한 역학 시뮬레이터입니다. 카오스 운동(다중 진자), 파동 규칙성(웨이브 진자), 그리고 운동량 보존 법칙(뉴턴의 요람)을 구현했습니다.</p>
+            
+            <div class="code-container">
+                <p style="color: #4CAF50; margin-top: 0; margin-bottom: 10px; font-family: monospace;"># Physics Sandbox Ultimate Master.py</p>
+<pre><code>import pygame
+import pymunk
+import sys
+import math
+
+# =====================================================================
+# 1. 전역 상수 및 설정 (Configuration)
+# =====================================================================
+WIDTH, HEIGHT = 1000, 800
+FPS = 60
+PHYSICS_STEPS = 5
+
+BG_COLOR = (20, 20, 25)
+TEXT_COLOR = (220, 220, 220)
+ROD_COLOR = (150, 30, 30)  # 얇고 어두운 빨간색 막대
+TRAIL_COLOR = (100, 200, 255)
+
+MODE_MULTI_PENDULUM = 0
+MODE_WAVE_PENDULUM = 1
+MODE_NEWTONS_CRADLE = 2
+
+GRAVITY_PRESETS = {
+    0: ("Zero-G (무중력)", (0, 0)),
+    1: ("Moon (달)", (0, 300)),
+    2: ("Earth (지구)", (0, 1500)),
+    3: ("Jupiter (목성)", (0, 3500))
+}
+
+# =====================================================================
+# 2. 물리 시스템 클래스 (Physics Systems)
+# =====================================================================
+class PendulumNode:
+    """기본 진자(질량점) 단위 클래스"""
+
+    def __init__(self, space, position, mass, radius=6, color=ROD_COLOR, elasticity=0.0):
+        moment = pymunk.moment_for_circle(mass, 0, radius)
+        self.body = pymunk.Body(mass, moment)
+        self.body.position = position
+
+        self.shape = pymunk.Circle(self.body, radius)
+        self.shape.elasticity = elasticity
+        self.shape.friction = 0.1
+        self.shape.color = color
+        self.shape.filter = pymunk.ShapeFilter(group=1)  # 같은 그룹 충돌 무시
+
+        space.add(self.body, self.shape)
+
+
+class MultiPendulumSystem:
+    """모드 0: 다중 진자 (카오스 운동)"""
+
+    def __init__(self, space, pivot_position, num_pendulums):
+        self.nodes = []
+        static_body = space.static_body
+        static_body.position = pivot_position
+
+        current_body = static_body
+        current_pos = pivot_position
+
+        for i in range(num_pendulums):
+            length = max(40, 160 - (i * 30))
+            new_pos = (current_pos[0] + length, current_pos[1])
+            node = PendulumNode(space, new_pos, mass=15.0)
+            self.nodes.append(node)
+
+            joint = pymunk.PinJoint(current_body, node.body, (0, 0), (0, 0))
+            space.add(joint)
+            current_body = node.body
+            current_pos = new_pos
+
+    def draw(self, surface, pivot, _=None):
+        start_pos = pivot
+        for i, node in enumerate(self.nodes):
+            end_pos = (int(node.body.position.x), int(node.body.position.y))
+            thickness = max(2, 6 - (i * 1))  # 갈수록 얇아지는 디테일
+
+            pygame.draw.line(surface, ROD_COLOR, start_pos, end_pos, thickness)
+
+            radius = thickness // 2 + 1
+            pygame.draw.circle(surface, ROD_COLOR, (int(start_pos[0]), int(start_pos[1])), radius)
+            pygame.draw.circle(surface, ROD_COLOR, end_pos, radius)
+            start_pos = end_pos
+
+
+class WavePendulumSystem:
+    """모드 1: 웨이브 진자 (파동과 규칙성)"""
+
+    def __init__(self, space, pivot_position, num_pendulums):
+        self.nodes = []
+        self.static_body = space.static_body
+
+        base_length = 100
+        length_step = 20
+        spacing = min(40, 800 // num_pendulums)
+
+        start_x = pivot_position[0] - (num_pendulums * spacing) // 2
+
+        for i in range(num_pendulums):
+            pivot_x = start_x + (i * spacing)
+            pivot_y = pivot_position[1]
+            length = base_length + (i * length_step)
+
+            # 45도 들어올린 상태에서 시작
+            angle = math.radians(45)
+            pos_x = pivot_x + length * math.sin(angle)
+            pos_y = pivot_y + length * math.cos(angle)
+
+            color = (max(50, 255 - i * 10), 100 + i * 5, 255)
+            node = PendulumNode(space, (pos_x, pos_y), mass=10.0, radius=spacing // 2.5, color=color)
+            self.nodes.append((node, (pivot_x, pivot_y)))
+
+            joint = pymunk.PinJoint(self.static_body, node.body, (pivot_x, pivot_y), (0, 0))
+            space.add(joint)
+
+    def draw(self, surface, pivot, show_curve):
+        if self.nodes:
+            p1 = self.nodes[0][1]
+            p2 = self.nodes[-1][1]
+            pygame.draw.line(surface, (100, 100, 100), (p1[0] - 20, p1[1]), (p2[0] + 20, p2[1]), 8)
+
+        curve_points = []
+        for node, piv in self.nodes:
+            pos = (int(node.body.position.x), int(node.body.position.y))
+            curve_points.append(pos)
+            pygame.draw.line(surface, (150, 150, 150), piv, pos, 1)
+            pygame.draw.circle(surface, node.shape.color, pos, int(node.shape.radius))
+            pygame.draw.circle(surface, (255, 255, 255), pos, int(node.shape.radius), 1)
+
+        # 파동선 시각화
+        if show_curve and len(curve_points) &gt; 1:
+            pygame.draw.lines(surface, (255, 255, 100), False, curve_points, 3)
+
+
+class NewtonsCradleSystem:
+    """모드 2: 뉴턴의 요람 (운동량 보존 법칙)"""
+
+    def __init__(self, space, pivot_position, num_balls, elasticity):
+        self.nodes = []
+        self.static_body = space.static_body
+
+        radius = 25
+        length = 300
+        start_x = pivot_position[0] - (num_balls * radius)
+
+        for i in range(num_balls):
+            pivot_x = start_x + (i * radius * 2.02)
+            pivot_y = pivot_position[1]
+
+            pos_x = pivot_x
+            pos_y = pivot_y + length
+
+            moment = pymunk.moment_for_circle(20.0, 0, radius)
+            body = pymunk.Body(20.0, moment)
+            body.position = (pos_x, pos_y)
+
+            shape = pymunk.Circle(body, radius)
+            shape.elasticity = elasticity  # 탄성 적용
+            shape.friction = 0.0
+            space.add(body, shape)
+
+            joint = pymunk.PinJoint(self.static_body, body, (pivot_x, pivot_y), (0, 0))
+            space.add(joint)
+
+            self.nodes.append((body, shape, (pivot_x, pivot_y)))
+
+    def draw(self, surface, _a=None, _b=None):
+        if self.nodes:
+            p1 = self.nodes[0][2]
+            p2 = self.nodes[-1][2]
+            pygame.draw.line(surface, (150, 150, 150), (p1[0] - 40, p1[1]), (p2[0] + 40, p2[1]), 10)
+
+        for body, shape, pivot in self.nodes:
+            pos = (int(body.position.x), int(body.position.y))
+            pygame.draw.line(surface, (200, 200, 200), pivot, pos, 2)
+            pygame.draw.circle(surface, (180, 190, 200), pos, int(shape.radius))
+            pygame.draw.circle(surface, (255, 255, 255), (pos[0] - 8, pos[1] - 8), 6)  # 광택
+
+
+# =====================================================================
+# 3. UI 및 사이드 메뉴 (User Interface)
+# =====================================================================
+class SideMenu:
+    """왼쪽에서 튀어나오는 슬라이딩 메뉴"""
+
+    def __init__(self, font):
+        self.font = font
+        self.width = 280
+        self.is_open = False
+        self.anim_offset = -self.width
+        self.menu_btn_rect = pygame.Rect(20, 20, 100, 40)
+
+        self.items = [
+            {"id": MODE_MULTI_PENDULUM, "label": "다중 진자 (카오스)"},
+            {"id": MODE_WAVE_PENDULUM, "label": "웨이브 진자 (파동)"},
+            {"id": MODE_NEWTONS_CRADLE, "label": "뉴턴의 요람 (충돌)"}
+        ]
+        self.item_rects = []
+
+    def update(self):
+        target = 0 if self.is_open else -self.width
+        self.anim_offset += (target - self.anim_offset) * 0.2
+
+    def handle_click(self, pos):
+        if self.menu_btn_rect.collidepoint(pos):
+            self.is_open = not self.is_open
+            return None
+
+        if self.is_open:
+            for i, rect in enumerate(self.item_rects):
+                if rect.collidepoint(pos):
+                    self.is_open = False
+                    return self.items[i]["id"]
+            if pos[0] &gt; self.width:
+                self.is_open = False
+        return None
+
+    def draw(self, surface, current_mode):
+        # 햄버거 메뉴 버튼
+        pygame.draw.rect(surface, (50, 50, 60), self.menu_btn_rect, border_radius=8)
+        btn_text = self.font.render("≡ 메뉴", True, TEXT_COLOR)
+        surface.blit(btn_text, (self.menu_btn_rect.x + 20, self.menu_btn_rect.y + 8))
+
+        if self.anim_offset &lt;= -self.width + 1: return
+
+        # 반투명 배경 오버레이
+        if self.is_open:
+            overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+            alpha = int(150 * (1 + self.anim_offset / self.width))
+            alpha = max(0, min(255, alpha))
+            overlay.fill((0, 0, 0, alpha))
+            surface.blit(overlay, (0, 0))
+
+        # 패널 배경
+        panel_rect = pygame.Rect(self.anim_offset, 0, self.width, HEIGHT)
+        pygame.draw.rect(surface, (30, 30, 40), panel_rect)
+        pygame.draw.line(surface, (100, 100, 100), (self.anim_offset + self.width, 0),
+                         (self.anim_offset + self.width, HEIGHT), 2)
+
+        # 타이틀 및 구분선
+        title = self.font.render("시뮬레이터 선택", True, (255, 255, 255))
+        surface.blit(title, (self.anim_offset + 20, 30))
+        pygame.draw.line(surface, (80, 80, 90), (self.anim_offset + 20, 70), (self.anim_offset + self.width - 20, 70), 2)
+
+        # 메뉴 아이템 리스트
+        self.item_rects = []
+        y_pos = 100
+        for item in self.items:
+            rect = pygame.Rect(self.anim_offset + 20, y_pos, self.width - 40, 50)
+            self.item_rects.append(rect)
+            color = (60, 120, 200) if current_mode == item["id"] else (50, 50, 60)
+            pygame.draw.rect(surface, color, rect, border_radius=8)
+            label = self.font.render(item["label"], True, (255, 255, 255))
+            surface.blit(label, (rect.x + 20, rect.y + 12))
+            y_pos += 65
+
+
+# =====================================================================
+# 4. 메인 어플리케이션 루프 (Main Loop)
+# =====================================================================
+class App:
+    def __init__(self):
+        pygame.init()
+        self.screen = pygame.display.set_mode((WIDTH, HEIGHT))
+        pygame.display.set_caption("Physics Sandbox Ultimate Master")
+        self.clock = pygame.time.Clock()
+        self.font = pygame.font.SysFont("malgungothic", 16, bold=True)
+
+        self.menu = SideMenu(self.font)
+
+        # 시스템 상태 변수
+        self.current_mode = MODE_MULTI_PENDULUM
+        self.counts = {MODE_MULTI_PENDULUM: 3, MODE_WAVE_PENDULUM: 15, MODE_NEWTONS_CRADLE: 5}
+        self.gravity_idx = 2
+        self.vacuum_mode = False
+
+        # 모드별 특수 기능 상태
+        self.trail_persistent = False
+        self.trail_surface = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+        self.trail_points = []
+        self.wave_show_curve = False
+        self.cradle_elasticity_idx = 0
+        self.elasticities = [1.0, 0.8, 0.5]
+
+        # 마우스 상호작용
+        self.mouse_body = pymunk.Body(body_type=pymunk.Body.KINEMATIC)
+        self.mouse_joint = None
+
+        self.init_simulation()
+        self.running = True
+        self.paused = False
+
+    def init_simulation(self):
+        """현재 모드에 맞춰 물리 엔진 초기화"""
+        self.space = pymunk.Space()
+        self.space.gravity = GRAVITY_PRESETS[self.gravity_idx][1]
+        self.space.damping = 1.0 if self.vacuum_mode else 0.995
+
+        self.trail_points = []
+        self.trail_surface.fill((0, 0, 0, 0))
+        if self.mouse_joint:
+            self.mouse_joint = None
+
+        pivot = (WIDTH // 2, HEIGHT // 3 - 50)
+
+        if self.current_mode == MODE_MULTI_PENDULUM:
+            self.sys = MultiPendulumSystem(self.space, pivot, self.counts[self.current_mode])
+        elif self.current_mode == MODE_WAVE_PENDULUM:
+            self.sys = WavePendulumSystem(self.space, pivot, self.counts[self.current_mode])
+        elif self.current_mode == MODE_NEWTONS_CRADLE:
+            self.sys = NewtonsCradleSystem(self.space, pivot, self.counts[self.current_mode],
+                                           self.elasticities[self.cradle_elasticity_idx])
+
+    def handle_events(self):
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                self.running = False
+
+            elif event.type == pygame.MOUSEBUTTONDOWN:
+                if event.button == 1:
+                    new_mode = self.menu.handle_click(event.pos)
+                    if new_mode is not None and new_mode != self.current_mode:
+                        self.current_mode = new_mode
+                        self.init_simulation()
+
+                    if not self.menu.is_open:
+                        shape_info = self.space.point_query_nearest(event.pos, 30, pymunk.ShapeFilter())
+                        if shape_info and shape_info.shape.body and shape_info.shape.body.body_type == pymunk.Body.DYNAMIC:
+                            local_pos = shape_info.shape.body.world_to_local(event.pos)
+                            self.mouse_joint = pymunk.PivotJoint(self.mouse_body, shape_info.shape.body, (0, 0), local_pos)
+                            self.mouse_joint.max_force = 500000
+                            self.space.add(self.mouse_joint)
+
+            elif event.type == pygame.MOUSEBUTTONUP:
+                if event.button == 1 and self.mouse_joint:
+                    self.space.remove(self.mouse_joint)
+                    self.mouse_joint = None
+
+            elif event.type == pygame.MOUSEMOTION:
+                self.mouse_body.position = event.pos
+
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_SPACE:
+                    self.paused = not self.paused
+                elif event.key == pygame.K_r:
+                    self.init_simulation()
+                elif event.key == pygame.K_g:
+                    self.gravity_idx = (self.gravity_idx + 1) % len(GRAVITY_PRESETS)
+                    self.space.gravity = GRAVITY_PRESETS[self.gravity_idx][1]
+                elif event.key == pygame.K_v:
+                    self.vacuum_mode = not self.vacuum_mode
+                    self.space.damping = 1.0 if self.vacuum_mode else 0.995
+                elif event.key == pygame.K_UP:
+                    if self.counts[self.current_mode] &lt; 30:
+                        self.counts[self.current_mode] += 1
+                        self.init_simulation()
+                elif event.key == pygame.K_DOWN:
+                    if self.counts[self.current_mode] &gt; 1:
+                        self.counts[self.current_mode] -= 1
+                        self.init_simulation()
+
+                elif self.current_mode == MODE_MULTI_PENDULUM and event.key == pygame.K_m:
+                    self.trail_persistent = not self.trail_persistent
+                    self.trail_points = []
+                elif self.current_mode == MODE_WAVE_PENDULUM and event.key == pygame.K_c:
+                    self.wave_show_curve = not self.wave_show_curve
+                elif self.current_mode == MODE_NEWTONS_CRADLE and event.key == pygame.K_e:
+                    self.cradle_elasticity_idx = (self.cradle_elasticity_idx + 1) % len(self.elasticities)
+                    self.init_simulation()
+
+    def update_physics(self):
+        if self.paused: return
+        dt = 1.0 / FPS
+        for _ in range(PHYSICS_STEPS):
+            self.space.step(dt / PHYSICS_STEPS)
+
+        if self.current_mode == MODE_MULTI_PENDULUM and hasattr(self.sys, 'nodes') and self.sys.nodes:
+            tip_pos = (int(self.sys.nodes[-1].body.position.x), int(self.sys.nodes[-1].body.position.y))
+            if not self.trail_points or self.trail_points[-1] != tip_pos:
+                if self.trail_persistent and len(self.trail_points) &gt; 0:
+                    pygame.draw.line(self.trail_surface, TRAIL_COLOR + (100,), self.trail_points[-1], tip_pos, 2)
+                self.trail_points.append(tip_pos)
+            if not self.trail_persistent and len(self.trail_points) &gt; 400:
+                self.trail_points.pop(0)
+
+    def draw_toggle_switch(self, x, y, label, state):
+        text_surf = self.font.render(label, True, TEXT_COLOR)
+        self.screen.blit(text_surf, (x, y))
+
+        switch_x = x + 120
+        switch_y = y + 2
+        switch_w, switch_h, radius = 40, 20, 10
+        bg_color = (60, 200, 80) if state else (100, 100, 100)
+
+        pygame.draw.rect(self.screen, bg_color, (switch_x, switch_y, switch_w, switch_h), border_radius=radius)
+        circle_x = switch_x + switch_w - radius if state else switch_x + radius
+        pygame.draw.circle(self.screen, (255, 255, 255), (circle_x, switch_y + radius), radius - 2)
+
+        state_surf = self.font.render("ON" if state else "OFF", True, bg_color)
+        self.screen.blit(state_surf, (switch_x + switch_w + 10, y))
+
+    def draw_ui(self):
+        y_offset = 20
+        texts = [
+            f"개수 조절: {self.counts[self.current_mode]} (UP/DOWN)",
+            f"중력 환경[G]: {GRAVITY_PRESETS[self.gravity_idx][0]}",
+        ]
+        if self.current_mode == MODE_NEWTONS_CRADLE:
+            texts.append(f"공의 탄성[E]: {int(self.elasticities[self.cradle_elasticity_idx] * 100)}%")
+
+        for text in texts:
+            surf = self.font.render(text, True, TEXT_COLOR)
+            self.screen.blit(surf, (WIDTH - surf.get_width() - 20, y_offset))
+            y_offset += 25
+
+        switch_x = WIDTH - 200
+        y_offset += 10
+        self.draw_toggle_switch(switch_x, y_offset, "진공 모드[V]:", self.vacuum_mode)
+        y_offset += 30
+
+        if self.current_mode == MODE_MULTI_PENDULUM:
+            self.draw_toggle_switch(switch_x, y_offset, "영구 자취[M]:", self.trail_persistent)
+        elif self.current_mode == MODE_WAVE_PENDULUM:
+            self.draw_toggle_switch(switch_x, y_offset, "파동선 보기[C]:", self.wave_show_curve)
+
+        help_surf = self.font.render("SPACE: 일시정지 | R: 초기화 | 마우스 좌클릭: 진자 잡아끌기", True, (150, 150, 150))
+        self.screen.blit(help_surf, (WIDTH // 2 - help_surf.get_width() // 2, HEIGHT - 30))
+
+    def render(self):
+        self.screen.fill(BG_COLOR)
+
+        if self.current_mode == MODE_MULTI_PENDULUM:
+            if not self.trail_persistent:
+                self.trail_surface.fill((0, 0, 0, 0))
+                if len(self.trail_points) &gt; 1:
+                    for i in range(len(self.trail_points) - 1):
+                        alpha = int(255 * (i / len(self.trail_points)))
+                        pygame.draw.line(self.trail_surface, TRAIL_COLOR + (alpha,), self.trail_points[i], self.trail_points[i + 1], 2)
+            self.screen.blit(self.trail_surface, (0, 0))
+
+        pivot = (WIDTH // 2, HEIGHT // 3 - 50)
+        if self.current_mode == MODE_WAVE_PENDULUM:
+            self.sys.draw(self.screen, pivot, self.wave_show_curve)
+        else:
+            self.sys.draw(self.screen, pivot)
+
+        if self.mouse_joint and self.mouse_joint.b:
+            m_pos = (int(self.mouse_body.position.x), int(self.mouse_body.position.y))
+            b_pos = (int(self.mouse_joint.b.position.x), int(self.mouse_joint.b.position.y))
+            pygame.draw.line(self.screen, (255, 255, 255), m_pos, b_pos, 1)
+
+        self.draw_ui()
+        self.menu.update()
+        self.menu.draw(self.screen, self.current_mode)
+        pygame.display.flip()
+
+    def run(self):
+        while self.running:
+            self.handle_events()
+            self.update_physics()
+            self.render()
+            self.clock.tick(FPS)
+        pygame.quit()
+        sys.exit()
+
+if __name__ == "__main__":
+    app = App()
+    app.run()
+</code></pre>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Research & Projects List</h2>
+            <ul>
+                <li><strong>도심 빌딩 풍력 발전 효율 연구:</strong> 파이썬 기반 데이터 분석 및 풍력 시뮬레이션</li>
+                <li><strong>알고리즘 최적화 기록:</strong> Python 백준(Baekjoon) 문제 풀이 및 자료구조 구현</li>
+                <li><strong>교내 데이터 기획:</strong> 학교 종소리 변경 설문조사 기획 및 통계 시각화</li>
+            </ul>
+        </div>
+
+    </div>
+
+    <script>
+        var Engine = Matter.Engine,
+            Render = Matter.Render,
+            Runner = Matter.Runner,
+            Bodies = Matter.Bodies,
+            Composite = Matter.Composite,
+            Mouse = Matter.Mouse,
+            MouseConstraint = Matter.MouseConstraint;
+
+        var engine = Engine.create();
+        var render = Render.create({
+            element: document.getElementById('canvas-container'),
+            engine: engine,
+            options: { width: 600, height: 400, wireframes: false, background: '#fafafa' }
+        });
+
+        var ground = Bodies.rectangle(300, 390, 610, 20, { isStatic: true, render: { fillStyle: '#333' } });
+        var leftWall = Bodies.rectangle(0, 200, 20, 400, { isStatic: true, render: { fillStyle: '#333' } });
+        var rightWall = Bodies.rectangle(600, 200, 20, 400, { isStatic: true, render: { fillStyle: '#333' } });
+        var ceiling = Bodies.rectangle(300, 10, 610, 20, { isStatic: true, render: { fillStyle: '#333' } });
+
+        Composite.add(engine.world, [ground, leftWall, rightWall, ceiling]);
+
+        var mouse = Mouse.create(render.canvas);
+        var mouseConstraint = MouseConstraint.create(engine, {
+            mouse: mouse,
+            constraint: { stiffness: 0.2, render: { visible: false } }
+        });
+        Composite.add(engine.world, mouseConstraint);
+        render.mouse = mouse;
+
+        Render.run(render);
+        var runner = Runner.create();
+        Runner.run(runner, engine);
+
+        function addBox() {
+            var box = Bodies.rectangle(Math.random() * 400 + 100, 50, 40, 40, {
+                render: { fillStyle: Math.random() > 0.5 ? '#e94560' : '#0f3460' }
+            });
+            Composite.add(engine.world, box);
+        }
+
+        function addCircle() {
+            var circle = Bodies.circle(Math.random() * 400 + 100, 50, 20, {
+                render: { fillStyle: '#16213e' }, restitution: 0.9
+            });
+            Composite.add(engine.world, circle);
+        }
+
+        function reverseGravity() { engine.world.gravity.y = -1; }
+        function normalGravity() { engine.world.gravity.y = 1; }
+    </script>
 </body>
 </html>
