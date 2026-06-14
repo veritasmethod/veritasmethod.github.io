@@ -1,0 +1,1 @@
+# veritasmethod.github.io
